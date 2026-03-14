@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tekeli Labs — We Build AI Products</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg-elevated: #111113;
+    --text: #e8e6e3;
+    --text-dim: #7a7876;
+    --accent: #c4f042;
+    --accent-dim: #8ab02e;
+    --eldritch: #1a472a;
+    --eldritch-glow: #2dd46b;
+    --danger: #ff4444;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── ELDRITCH BACKGROUND ── */
+  .eldritch-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .eldritch-bg .tendril {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0;
+    animation: tendrilPulse 8s ease-in-out infinite;
+  }
+
+  .tendril:nth-child(1) {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #1a3a2a 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation-delay: 0s;
+  }
+  .tendril:nth-child(2) {
+    width: 300px; height: 600px;
+    background: radial-gradient(circle, #0d2818 0%, transparent 70%);
+    bottom: -200px; left: 10%;
+    animation-delay: 3s;
+  }
+  .tendril:nth-child(3) {
+    width: 500px; height: 300px;
+    background: radial-gradient(circle, #1a2a1a 0%, transparent 70%);
+    top: 40%; right: 5%;
+    animation-delay: 5s;
+  }
+
+  @keyframes tendrilPulse {
+    0%, 100% { opacity: 0; transform: scale(1) rotate(0deg); }
+    50% { opacity: 0.6; transform: scale(1.2) rotate(5deg); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    z-index: 10;
+    animation: fadeDown 0.8s ease-out;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The hugging face / eldritch icon */
+  .logo-icon .face {
+    font-size: 28px;
+    position: relative;
+    z-index: 2;
+    filter: saturate(0.8);
+    animation: faceGlitch 12s ease-in-out infinite;
+  }
+
+  .logo-icon .horror {
+    position: absolute;
+    inset: -8px;
+    background: radial-gradient(circle, var(--eldritch-glow) 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0;
+    animation: horrorPeek 12s ease-in-out infinite;
+    filter: blur(4px);
+    z-index: 1;
+  }
+
+  @keyframes faceGlitch {
+    0%, 85%, 100% { transform: scale(1); filter: saturate(0.8); }
+    88% { transform: scale(1.1) rotate(2deg); filter: saturate(0) brightness(2); }
+    90% { transform: scale(0.95) rotate(-1deg); filter: saturate(1.5) hue-rotate(60deg); }
+    92% { transform: scale(1); filter: saturate(0.8); }
+  }
+
+  @keyframes horrorPeek {
+    0%, 85%, 100% { opacity: 0; transform: scale(0.8); }
+    88% { opacity: 0.8; transform: scale(1.5); }
+    92% { opacity: 0; transform: scale(0.8); }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 14px;
+    font-family: var(--mono);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent) !important;
+    color: var(--bg) !important;
+    padding: 8px 20px;
+    font-weight: 700;
+    font-size: 13px !important;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .nav-cta:hover {
+    background: #d4ff52 !important;
+    transform: translateY(-1px);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 120px 48px 80px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(196, 240, 66, 0.08);
+    border: 1px solid rgba(196, 240, 66, 0.15);
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease-out 0.2s both;
+  }
+
+  .hero-badge .pulse {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease-out 0.4s both;
+  }
+
+  h1 .highlight {
+    color: var(--accent);
+    position: relative;
+  }
+
+  h1 .highlight::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    max-width: 580px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s ease-out 0.6s both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    animation: fadeUp 0.8s ease-out 0.8s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 14px 28px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: #d4ff52;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(196, 240, 66, 0.2);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--text);
+    padding: 14px 28px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* ── CREDENTIALS BAR ── */
+  .credentials {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+    animation: fadeUp 0.8s ease-out 1s both;
+  }
+
+  .cred-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .cred-logos {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .cred-item {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: -0.3px;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .cred-item:hover { color: rgba(255,255,255,0.7); }
+
+  .cred-item::before {
+    content: '◆';
+    margin-right: 8px;
+    font-size: 8px;
+    vertical-align: middle;
+    color: var(--eldritch-glow);
+    opacity: 0.5;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 48px;
+    animation: fadeUp 0.8s ease-out 1.2s both;
+  }
+
+  .divider hr {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* ── WHAT WE BUILD ── */
+  .services {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 48px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin-bottom: 48px;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2px;
+  }
+
+  .service-card {
+    background: var(--bg-elevated);
+    padding: 32px;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-card:hover {
+    background: rgba(255,255,255,0.03);
+    border-color: rgba(255,255,255,0.08);
+  }
+
+  .service-icon {
+    font-family: var(--mono);
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .service-card h3 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .service-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  /* ── STACK ── */
+  .stack {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+  }
+
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stack-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .stack-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta-section h2 {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 36px;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+
+  .cta-section p {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 48px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .footer-right {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-right a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-right a:hover { color: var(--text); }
+
+  /* ── GLITCH TEXT EFFECT ── */
+  .glitch-hover:hover {
+    animation: textGlitch 0.3s ease;
+  }
+
+  @keyframes textGlitch {
+    0% { text-shadow: none; }
+    20% { text-shadow: -2px 0 var(--eldritch-glow), 2px 0 var(--danger); }
+    40% { text-shadow: 2px 0 var(--eldritch-glow), -2px 0 var(--danger); }
+    60% { text-shadow: -1px 0 var(--eldritch-glow), 1px 0 var(--danger); }
+    100% { text-shadow: none; }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 640px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 24px 40px; }
+    .credentials { padding: 0 24px 40px; }
+    .cred-logos { gap: 24px; }
+    .services { padding: 40px 24px; }
+    .stack { padding: 0 24px 40px; }
+    .cta-section { padding: 40px 24px; }
+    footer { padding: 24px; flex-direction: column; gap: 16px; }
+    .divider { padding: 0 24px; }
+    .hero-cta { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="eldritch-bg">
+  <div class="tendril"></div>
+  <div class="tendril"></div>
+  <div class="tendril"></div>
+</div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">
+      <span class="face">🤗</span>
+      <div class="horror"></div>
+    </div>
+    <span class="glitch-hover">TEKELI LABS</span>
+  </div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#stack">Stack</a>
+    <a href="mailto:hello@tekelilabs.com">Contact</a>
+    <a href="https://calendly.com" class="nav-cta">Book a call →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">
+    <span class="pulse"></span>
+    Accepting new projects
+  </div>
+  <h1>We build <span class="highlight">AI products</span><br>for startups.</h1>
+  <p class="hero-sub">
+    Senior engineers. LLM/RAG systems. Backend infrastructure. 
+    Berlin-based, US-invoiced. Previously shipped at enterprise scale — 
+    now we ship for you.
+  </p>
+  <div class="hero-cta">
+    <a href="https://calendly.com" class="btn-primary">Book a discovery call →</a>
+    <a href="mailto:hello@tekelilabs.com" class="btn-secondary">hello@tekelilabs.com</a>
+  </div>
+</section>
+
+<div class="credentials">
+  <div class="cred-label">Previously built for</div>
+  <div class="cred-logos">
+    <span class="cred-item">Deutsche Telekom</span>
+    <span class="cred-item">European Central Bank</span>
+    <span class="cred-item">T-Systems</span>
+  </div>
+</div>
+
+<div class="divider"><hr></div>
+
+<section class="services" id="services">
+  <div class="section-label">What we build</div>
+  <h2 class="section-title">The hard parts.</h2>
+  <div class="service-grid">
+    <div class="service-card">
+      <span class="service-icon">◈</span>
+      <h3>LLM Applications</h3>
+      <p>RAG pipelines, multi-agent systems, embedding search, prompt engineering at production scale. Not wrappers — real systems.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">◉</span>
+      <h3>Backend Systems</h3>
+      <p>Python, FastAPI, Django. APIs that handle load, auth that doesn't break, data pipelines that actually work.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">◎</span>
+      <h3>Cloud Infrastructure</h3>
+      <p>Kubernetes, AWS, OpenShift. CI/CD, monitoring, the boring stuff that keeps your product alive at 3am.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">◇</span>
+      <h3>Full Product Builds</h3>
+      <p>From architecture to deployment. We take your idea, scope it, build it, ship it. You focus on growth.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stack" id="stack">
+  <div class="section-label">Stack</div>
+  <div class="stack-list">
+    <span class="stack-tag">Python</span>
+    <span class="stack-tag">FastAPI</span>
+    <span class="stack-tag">Django</span>
+    <span class="stack-tag">React</span>
+    <span class="stack-tag">TypeScript</span>
+    <span class="stack-tag">PostgreSQL</span>
+    <span class="stack-tag">Redis</span>
+    <span class="stack-tag">Kubernetes</span>
+    <span class="stack-tag">AWS</span>
+    <span class="stack-tag">Docker</span>
+    <span class="stack-tag">LangChain</span>
+    <span class="stack-tag">LlamaIndex</span>
+    <span class="stack-tag">OpenAI</span>
+    <span class="stack-tag">Anthropic</span>
+    <span class="stack-tag">LiteLLM</span>
+    <span class="stack-tag">ChromaDB</span>
+    <span class="stack-tag">Pinecone</span>
+    <span class="stack-tag">Terraform</span>
+    <span class="stack-tag">CI/CD</span>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<section class="cta-section">
+  <h2>Ship faster.<br>Spend less.</h2>
+  <p>15-minute call. No pitch deck. Just tell us what you're building.</p>
+  <a href="https://calendly.com" class="btn-primary">Book a call →</a>
+</section>
+
+<footer>
+  <span>© 2025 Tekeli Labs LLC · Wilmington, DE</span>
+  <div class="footer-right">
+    <a href="https://x.com">X / Twitter</a>
+    <a href="https://github.com">GitHub</a>
+    <a href="mailto:hello@tekelilabs.com">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>
